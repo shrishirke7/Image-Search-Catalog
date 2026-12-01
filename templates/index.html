@@ -1,0 +1,1181 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <script>
+    (function(){
+      try {
+        var t = localStorage.getItem('swarnshilp-theme');
+        if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t;
+      } catch(_) {}
+    })();
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+  <meta name="theme-color" content="#091326">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Swarnshilp">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" sizes="180x180" href="/static/icons/apple-touch-icon-180.png">
+  <link rel="apple-touch-icon" sizes="167x167" href="/static/icons/apple-touch-icon-167.png">
+  <link rel="apple-touch-icon" sizes="152x152" href="/static/icons/apple-touch-icon-152.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/static/icons/icon-192.png">
+  <link rel="icon" type="image/svg+xml" href="/static/icons/icon.svg">
+  <link rel="shortcut icon" href="/favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
+  <title>Swarnshilp · Jewellery Visual Catalog & AI Design Finder</title>
+  <link rel="stylesheet" href="/static/css/app.css?v=1">
+</head>
+<body>
+
+  <!-- AUTH LOGIN GATE -->
+  <div class="auth-gate" id="authGate">
+    <div class="auth-card">
+      <div class="auth-logo-wrap">
+        <img src="/static/icons/icon-192.png" alt="Logo" class="auth-logo">
+      </div>
+      <div class="auth-brand" id="authBrandName">Swarnshilp</div>
+      <div class="auth-sub" id="authBrandSub">Jewellery Visual Catalog & AI Design Finder</div>
+
+      <form id="loginForm">
+        <label class="field">
+          <span>Username</span>
+          <input name="username" required autocomplete="username" placeholder="Enter your username">
+        </label>
+        <label class="field">
+          <span>Password</span>
+          <input name="password" type="password" required autocomplete="current-password" placeholder="Enter your password">
+        </label>
+        <div class="form-err" id="loginErr"></div>
+        <button type="submit" class="btn primary full" id="loginBtn">Sign In to Showroom</button>
+      </form>
+
+      <div class="auth-footer-links">
+        <button type="button" class="link-btn" onclick="openRecoverModal()">Forgot password?</button>
+        <button type="button" class="link-btn" onclick="openPwaGuideModal()">📱 Install Mobile App</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MOBILE SIDEBAR BACKDROP -->
+  <div class="mobile-backdrop" id="mobileBackdrop" onclick="closeMobileDrawer()"></div>
+
+  <!-- MAIN APPLICATION SHELL -->
+  <div class="app-shell" id="appShell" style="display:none">
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand-row">
+        <img src="/static/icons/icon-192.png" alt="Brand" class="brand-icon">
+        <div class="brand-text">
+          <div class="brand-name" id="sidebarBrandName">Swarnshilp</div>
+          <div class="brand-tag" id="sidebarBrandTag">Jewellery AI Catalog</div>
+        </div>
+        <button type="button" class="mobile-close-btn" onclick="closeMobileDrawer()" aria-label="Close menu">✕</button>
+      </div>
+
+      <div class="nav-section-label">Discovery & Showroom</div>
+      <nav class="nav-list">
+        <button type="button" class="nav-btn active" data-view="home" onclick="switchView('home')">
+          <span class="nav-ico">✦</span>
+          <span>Visual Photo Search</span>
+          <span class="nav-pill gold">AI</span>
+        </button>
+        <button type="button" class="nav-btn" data-view="catalog" onclick="switchView('catalog')">
+          <span class="nav-ico">❖</span>
+          <span>Jewellery Catalog</span>
+          <span class="nav-pill" id="navDesignCount">0</span>
+        </button>
+        <button type="button" class="nav-btn" data-view="categories" onclick="switchView('categories')">
+          <span class="nav-ico">◈</span>
+          <span>Categories & Styles</span>
+        </button>
+      </nav>
+
+      <div class="nav-section-label editor-only">Catalog Studio</div>
+      <nav class="nav-list editor-only">
+        <button type="button" class="nav-btn" data-view="add" onclick="openNewDesignView()">
+          <span class="nav-ico">＋</span>
+          <span>Add New Design</span>
+        </button>
+        <button type="button" class="nav-btn" data-view="bulk" onclick="switchView('bulk')">
+          <span class="nav-ico">⇪</span>
+          <span>Bulk Photo Upload</span>
+        </button>
+      </nav>
+
+      <div class="nav-section-label admin-only">Administration</div>
+      <nav class="nav-list admin-only">
+        <button type="button" class="nav-btn" data-view="settings" onclick="switchView('settings')">
+          <span class="nav-ico">⚙</span>
+          <span>Settings & Web API</span>
+        </button>
+        <button type="button" class="nav-btn" data-view="users" onclick="switchView('users')">
+          <span class="nav-ico">◉</span>
+          <span>Users & Backups</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button type="button" class="pwa-sidebar-card" onclick="openPwaGuideModal()">
+          <div class="pwa-sc-title">📱 Mobile App (Android & iOS)</div>
+          <div class="pwa-sc-sub">Install to Home Screen & SSL Cert</div>
+        </button>
+
+        <div class="user-chip">
+          <div class="user-avatar" id="userAvatar">A</div>
+          <div class="user-meta">
+            <div class="user-name" id="userNameDisplay">User</div>
+            <div class="user-role" id="userRoleDisplay">Role</div>
+          </div>
+          <button type="button" class="icon-btn-sm" onclick="logoutUser()" title="Sign out">⎋</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN AREA -->
+    <div class="main-wrap">
+      <!-- TOPBAR -->
+      <header class="topbar">
+        <button type="button" class="mobile-hamburger" onclick="openMobileDrawer()" aria-label="Open menu">☰</button>
+        <div class="topbar-title-wrap">
+          <div class="topbar-crumb" id="topbarTitle">Visual Photo Search</div>
+        </div>
+
+        <div class="topbar-search-box">
+          <span class="ts-ico">⌕</span>
+          <input type="search" id="globalQuickSearch" placeholder="Search code, BOM, chain, 22K…" onkeydown="if(event.key==='Enter') runGlobalQuickSearch()">
+        </div>
+
+        <div class="topbar-actions">
+          <button type="button" class="chip-toggle" id="customerModeBtn" onclick="toggleCustomerMode()" title="Hide internal BOM codes, wastage & making charges while showing customers">
+            <span id="customerModeDot">●</span> <span class="hide-xs">Showroom Mode</span>
+          </button>
+          <button type="button" class="icon-btn" id="themeToggleBtn" onclick="toggleTheme()" title="Switch Light / Dark luxury theme">◐</button>
+          <button type="button" class="btn primary btn-sm editor-only hide-xs" onclick="openNewDesignView()">＋ Add Design</button>
+        </div>
+      </header>
+
+      <!-- PWA INSTALL BANNER -->
+      <div class="pwa-banner" id="pwaBanner" style="display:none">
+        <img src="/static/icons/icon-192.png" alt="App" class="pwa-banner-ico">
+        <div class="pwa-banner-body">
+          <b id="pwaBannerTitle">Install Swarnshilp Mobile App</b>
+          <span id="pwaBannerDesc">Add to Home Screen for instant camera scanning & full-screen catalog on Android & iOS.</span>
+        </div>
+        <div class="pwa-banner-actions">
+          <button type="button" class="btn gold btn-sm" id="pwaInstallBtn" onclick="handlePwaInstall()">Install</button>
+          <button type="button" class="icon-btn-sm" onclick="dismissPwaBanner()" aria-label="Dismiss">✕</button>
+        </div>
+      </div>
+
+      <!-- CONTENT VIEWS -->
+      <main class="content">
+
+        <!-- ============================================================
+             VIEW 1: HOME — VISUAL ITEM SEARCH MODULE (THE CORE MAGIC!)
+             ============================================================ -->
+        <section class="view active" id="view-home">
+          <div class="hero-scanner-card">
+            <div class="hero-scanner-left">
+              <div class="eyebrow">✦ AI Visual Jewellery Finder</div>
+              <h1>Upload Any Jewellery Photo.<br>Find the Exact Design in Seconds.</h1>
+              <p class="hero-sub">
+                Matches your catalog with <b>Exact Match Priority #1</b> (even from WhatsApp forwards, screenshots, or phone photos), lists visually similar designs, and searches the entire internet if it's not yet in your catalog.
+              </p>
+
+              <!-- Hidden File Inputs: Camera & Gallery -->
+              <input type="file" id="vsCameraInput" accept="image/*" capture="environment" style="display:none">
+              <input type="file" id="vsFileInput" accept="image/*,.heic,.heif" style="display:none">
+
+              <div class="vs-dropzone" id="vsDropzone" tabindex="0">
+                <div class="vs-drop-inner" id="vsDropPlaceholder">
+                  <div class="vs-reticle">
+                    <div class="vs-reticle-gem">💎</div>
+                  </div>
+                  <div class="vs-drop-title">Drop customer photo here, or Paste (Ctrl+V)</div>
+                  <div class="vs-drop-hint">Supports JPG, PNG, WebP & iPhone HEIC · Auto-detects exact & similar jewellery</div>
+                  <div class="vs-btn-row">
+                    <button type="button" class="btn gold" onclick="event.stopPropagation(); document.getElementById('vsCameraInput').click()">
+                      📷 Take Photo
+                    </button>
+                    <button type="button" class="btn primary" onclick="event.stopPropagation(); document.getElementById('vsFileInput').click()">
+                      🖼 Choose Photo
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Preview + Interactive Crop Stage -->
+                <div class="vs-preview-stage" id="vsPreviewStage" style="display:none">
+                  <div class="vs-crop-container" id="vsCropContainer">
+                    <img id="vsPreviewImg" alt="Query jewellery photo">
+                    <div class="vs-crop-box" id="vsCropBox" style="display:none"></div>
+                  </div>
+                  <div class="vs-preview-toolbar">
+                    <div class="vs-preview-meta" id="vsPreviewMeta">Ready to scan</div>
+                    <div class="vs-preview-btns">
+                      <button type="button" class="btn btn-sm" id="vsToggleCropBtn" onclick="toggleCropMode()">✂ Crop Jewellery</button>
+                      <button type="button" class="btn btn-sm" onclick="document.getElementById('vsFileInput').click()">Change Photo</button>
+                      <button type="button" class="btn btn-sm" onclick="clearVisualSearch()">Clear</button>
+                      <button type="button" class="btn gold btn-sm" id="vsScanNowBtn" onclick="runVisualSearch()">✦ Search Catalog</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Optional Pre/Post Search Filters -->
+              <div class="vs-filter-bar">
+                <select id="vsFilterCategory" onchange="onVsCategoryChange()">
+                  <option value="">All Categories</option>
+                </select>
+                <select id="vsFilterSubcategory" onchange="if(state.vsFile) runVisualSearch()">
+                  <option value="">All Sub-Styles</option>
+                </select>
+                <select id="vsFilterCarat" onchange="if(state.vsFile) runVisualSearch()">
+                  <option value="">Any Carat</option>
+                  <option value="22K">22K (916)</option>
+                  <option value="18K">18K (750)</option>
+                  <option value="20K">20K (833)</option>
+                  <option value="14K">14K (585)</option>
+                  <option value="24K">24K (999)</option>
+                  <option value="925 Silver">925 Silver</option>
+                  <option value="Platinum">Platinum</option>
+                </select>
+                <input type="number" step="0.1" id="vsFilterMinW" placeholder="Min g" class="w-input" onchange="if(state.vsFile) runVisualSearch()">
+                <input type="number" step="0.1" id="vsFilterMaxW" placeholder="Max g" class="w-input" onchange="if(state.vsFile) runVisualSearch()">
+              </div>
+            </div>
+
+            <div class="hero-scanner-stats">
+              <div class="stat-pill-card">
+                <div class="sp-label">Indexed Designs</div>
+                <div class="sp-val" id="homeStatDesigns">0</div>
+                <div class="sp-sub" id="homeStatImages">0 AI-fingerprinted photos</div>
+              </div>
+              <div class="stat-pill-card">
+                <div class="sp-label">Matching Engine</div>
+                <div class="sp-val-sm" id="homeEngineBadge">4-Stage Visual AI</div>
+                <div class="sp-sub">SHA-256 · Perceptual · CLIP+ResNet · AKAZE</div>
+              </div>
+              <div class="stat-pill-card">
+                <div class="sp-label">Ranking Rule</div>
+                <div class="sp-val-sm">★ Preference #1 Exact</div>
+                <div class="sp-sub">Exact photo first, then similar + Web Search</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- VISUAL SEARCH LOADING INDICATOR -->
+          <div class="vs-loading" id="vsLoading" style="display:none">
+            <div class="spinner"></div>
+            <div>
+              <b id="vsLoadingTitle">Scanning catalog with Visual AI…</b>
+              <div class="muted" id="vsLoadingSub">Checking exact fingerprint, geometric keypoints, and neural similarity</div>
+            </div>
+          </div>
+
+          <!-- VISUAL SEARCH RESULTS CONTAINER -->
+          <div id="vsResultsArea" style="display:none">
+            <div class="vs-results-header">
+              <div>
+                <h2 id="vsResultHeadline">Search Results</h2>
+                <div class="vs-result-sub" id="vsResultSummary"></div>
+              </div>
+              <div class="vs-result-actions">
+                <button type="button" class="btn gold" id="vsInternetBtn" onclick="runInternetSearch()">
+                  🌐 Search Over Internet
+                </button>
+              </div>
+            </div>
+
+            <!-- Auto-Suggested Internet Banner when no exact/strong match found -->
+            <div class="inet-prompt-banner" id="vsInetPromptBanner" style="display:none">
+              <div class="ipb-icon">🌐</div>
+              <div class="ipb-text">
+                <b>Exact design not found in your local catalog</b>
+                <span>Search across the internet right now to find exact matching jewellery design photos & references.</span>
+              </div>
+              <button type="button" class="btn gold" onclick="runInternetSearch()">Search Over Internet →</button>
+            </div>
+
+            <!-- PREFERENCE #1: EXACT MATCH SPOTLIGHT -->
+            <div id="vsExactSection" style="display:none">
+              <div class="tier-heading exact">
+                <span>★ Preference #1 — Exact Match in Your Catalog</span>
+                <small>Already present in your catalog</small>
+              </div>
+              <div class="exact-spotlight-grid" id="vsExactGrid"></div>
+            </div>
+
+            <!-- HIGH & VISUALLY SIMILAR DESIGNS -->
+            <div id="vsSimilarSection" style="display:none">
+              <div class="tier-heading similar">
+                <span id="vsSimilarHeading">✦ Visually Similar Designs in Your Catalog</span>
+                <small>Ranked by visual pattern, silhouette, and finish similarity</small>
+              </div>
+              <div class="design-grid" id="vsSimilarGrid"></div>
+            </div>
+
+            <!-- EMPTY CATALOG MATCHES -->
+            <div class="empty-card" id="vsEmptyLocal" style="display:none">
+              <div class="empty-ico">🔍</div>
+              <h3>No matching designs in your catalog yet</h3>
+              <p>Try loosening the category/carat filters above, or tap <b>Search Over Internet</b> to find exact matching photos online.</p>
+              <button type="button" class="btn gold" onclick="runInternetSearch()">🌐 Search Over Internet Now</button>
+            </div>
+
+            <!-- INTERNET REVERSE-IMAGE SEARCH RESULTS PANEL -->
+            <div class="inet-results-panel" id="inetResultsPanel" style="display:none">
+              <div class="inet-panel-head">
+                <div>
+                  <div class="eyebrow">🌐 Internet Reverse Visual Search</div>
+                  <h2 id="inetHeadline">Matching Designs Across the Internet</h2>
+                  <div class="muted" id="inetMeta"></div>
+                </div>
+                <div class="inet-refine-bar">
+                  <input type="text" id="inetCustomQuery" placeholder="Refine jewellery style keywords…">
+                  <button type="button" class="btn primary btn-sm" onclick="runInternetSearch(true)">Re-Search Web</button>
+                </div>
+              </div>
+
+              <div class="inet-notice" id="inetNotice" style="display:none"></div>
+              <div class="inet-ext-links" id="inetExternalLinks"></div>
+
+              <div class="vs-loading" id="inetLoading" style="display:none">
+                <div class="spinner"></div>
+                <div>
+                  <b>Searching the internet for exact matching jewellery designs…</b>
+                  <div class="muted">Fetching visual matches & scoring similarity against your uploaded photo</div>
+                </div>
+              </div>
+
+              <div id="inetExactWrap" style="display:none">
+                <div class="tier-heading exact"><span>★ Exact Matches Found on Internet</span></div>
+                <div class="inet-grid" id="inetExactGrid"></div>
+              </div>
+
+              <div id="inetVisualWrap" style="display:none">
+                <div class="tier-heading similar"><span>🌐 Visually Matching Photos Across the Web</span></div>
+                <div class="inet-grid" id="inetVisualGrid"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- QUICK BROWSE CATEGORIES ON HOMEPAGE -->
+          <div class="home-section">
+            <div class="section-head-row">
+              <div>
+                <div class="eyebrow">Collections</div>
+                <h2>Browse Jewellery Categories</h2>
+              </div>
+              <button type="button" class="btn btn-sm" onclick="switchView('catalog')">View All Designs →</button>
+            </div>
+            <div class="cat-cards-grid" id="homeCategoryGrid"></div>
+          </div>
+
+          <!-- RECENT VISUAL SEARCHES -->
+          <div class="home-section" id="recentSearchSection" style="display:none">
+            <div class="section-head-row">
+              <div>
+                <div class="eyebrow">Activity</div>
+                <h2>Recent Photo Searches</h2>
+              </div>
+            </div>
+            <div class="history-strip" id="recentSearchStrip"></div>
+          </div>
+        </section>
+
+        <!-- ============================================================
+             VIEW 2: HIERARCHICAL JEWELLERY CATALOG EXPLORER
+             ============================================================ -->
+        <section class="view" id="view-catalog">
+          <div class="page-header">
+            <div>
+              <div class="eyebrow">Digital Showroom</div>
+              <h1>Jewellery Catalog</h1>
+              <p class="muted" id="catalogSubtitle">Explore categories, sub-styles, original photos, carats, weights & BOM codes</p>
+            </div>
+            <div class="page-actions">
+              <button type="button" class="btn btn-sm editor-only" onclick="exportCatalogCsv()">⬇ Export CSV</button>
+              <button type="button" class="btn btn-sm editor-only" onclick="switchView('bulk')">⇪ Bulk Upload</button>
+              <button type="button" class="btn primary btn-sm editor-only" onclick="openNewDesignView()">＋ Add Design</button>
+            </div>
+          </div>
+
+          <!-- Category Pill Bar -->
+          <div class="pill-rail" id="catFilterRail"></div>
+          <!-- Sub-Style Pill Bar (shown when a category is selected) -->
+          <div class="pill-rail sub-rail" id="subcatFilterRail" style="display:none"></div>
+
+          <!-- Advanced Filter Toolbar -->
+          <div class="toolbar-card">
+            <div class="search-input-wrap">
+              <input type="search" id="catSearchInput" placeholder="Search design name, code, BOM, SKU, mold, or tags…" oninput="debouncedLoadCatalog()">
+              <label class="semantic-toggle" title="Use AI CLIP understanding to search by visual style (e.g. 'antique temple heavy gold bangle')">
+                <input type="checkbox" id="catSemanticCheck" onchange="loadCatalog(1)">
+                <span>✦ AI Search</span>
+              </label>
+            </div>
+            <select id="catFilterCarat" onchange="loadCatalog(1)">
+              <option value="">All Carats</option>
+              <option value="22K">22K (916)</option>
+              <option value="18K">18K (750)</option>
+              <option value="20K">20K (833)</option>
+              <option value="14K">14K (585)</option>
+              <option value="24K">24K (999)</option>
+              <option value="925 Silver">925 Silver</option>
+              <option value="Platinum">Platinum</option>
+            </select>
+            <select id="catFilterMetal" onchange="loadCatalog(1)">
+              <option value="">All Finishes / Tone</option>
+              <option value="Yellow Gold">Yellow Gold</option>
+              <option value="Rose Gold">Rose Gold</option>
+              <option value="White Gold">White Gold</option>
+              <option value="Two-Tone">Two-Tone</option>
+              <option value="Three-Tone">Three-Tone</option>
+              <option value="Antique Gold">Antique Gold</option>
+            </select>
+            <select id="catFilterStock" onchange="loadCatalog(1)">
+              <option value="">All Stock</option>
+              <option value="In Stock">In Stock</option>
+              <option value="Made to Order">Made to Order</option>
+              <option value="Sample Ready">Sample Ready</option>
+              <option value="Out of Stock">Out of Stock</option>
+            </select>
+            <input type="number" step="0.1" id="catFilterMinW" placeholder="Min g" class="w-input" onchange="loadCatalog(1)">
+            <input type="number" step="0.1" id="catFilterMaxW" placeholder="Max g" class="w-input" onchange="loadCatalog(1)">
+            <select id="catSortSelect" onchange="loadCatalog(1)">
+              <option value="newest">Newest First</option>
+              <option value="featured">Featured First</option>
+              <option value="code">Code (A–Z)</option>
+              <option value="weight_asc">Weight (Low → High)</option>
+              <option value="weight_desc">Weight (High → Low)</option>
+              <option value="name">Name (A–Z)</option>
+            </select>
+          </div>
+
+          <div class="design-grid" id="catalogGrid"></div>
+          <div class="empty-card" id="catalogEmpty" style="display:none">
+            <div class="empty-ico">💎</div>
+            <h3>No designs match these filters</h3>
+            <p>Add your first design or adjust the category, carat, or weight filters above.</p>
+            <button type="button" class="btn primary editor-only" onclick="openNewDesignView()">＋ Add Jewellery Design</button>
+          </div>
+          <div class="pagination-bar" id="catalogPagination"></div>
+        </section>
+
+        <!-- ============================================================
+             VIEW 3: CATEGORIES & SUB-STYLES MANAGER
+             ============================================================ -->
+        <section class="view" id="view-categories">
+          <div class="page-header">
+            <div>
+              <div class="eyebrow">Catalog Architecture</div>
+              <h1>Categories & Sub-Styles</h1>
+              <p class="muted">Create main jewellery categories (Chains, Kada, Bangle, Rings, Mangalsutra…) and unlimited sub-styles inside each.</p>
+            </div>
+            <div class="page-actions editor-only">
+              <button type="button" class="btn primary" onclick="openCategoryModal()">＋ New Category</button>
+            </div>
+          </div>
+          <div class="cat-manager-list" id="catManagerList"></div>
+        </section>
+
+        <!-- ============================================================
+             VIEW 4: ADD / EDIT JEWELLERY DESIGN STUDIO
+             ============================================================ -->
+        <section class="view" id="view-add">
+          <div class="page-header">
+            <div>
+              <div class="eyebrow">Catalog Studio</div>
+              <h1 id="designFormTitle">Add Jewellery Design</h1>
+              <p class="muted">Upload exact original photos and complete jewellery manufacturing parameters. Photos are automatically AI-indexed for visual search.</p>
+            </div>
+            <div class="page-actions">
+              <button type="button" class="btn" onclick="switchView('catalog')">← Back to Catalog</button>
+            </div>
+          </div>
+
+          <form id="designForm" class="studio-form-card">
+            <input type="hidden" id="dfId">
+
+            <!-- Photo Upload Area -->
+            <div class="studio-section">
+              <div class="studio-sec-title">1. Original High-Resolution Photos</div>
+              <div class="photo-upload-zone" onclick="document.getElementById('dfPhotoInput').click()">
+                <input type="file" id="dfPhotoInput" accept="image/*,.heic,.heif" multiple style="display:none" onchange="onDesignFilesSelected(this.files)">
+                <div class="puz-ico">📷</div>
+                <div><b>Tap to Upload or Capture Original Design Photos</b></div>
+                <div class="muted">Add primary photo + optional alternate angles (clasp, side view, closeup). Every photo is stored lossless and AI-indexed.</div>
+              </div>
+              <div class="photo-preview-strip" id="dfExistingPhotos"></div>
+              <div class="photo-preview-strip" id="dfNewPhotoPreviews"></div>
+            </div>
+
+            <!-- Classification & Codes -->
+            <div class="studio-section">
+              <div class="studio-sec-title">2. Classification, Design Code & BOM Code</div>
+              <div class="form-grid-3">
+                <label class="field">
+                  <span>Category *</span>
+                  <div class="inline-add-row">
+                    <select id="dfCategory" required onchange="onDesignFormCategoryChange()"></select>
+                    <button type="button" class="btn btn-sm" onclick="quickAddCategoryFromForm()" title="Create new category">＋</button>
+                  </div>
+                </label>
+                <label class="field">
+                  <span>Subcategory / Sub-Style</span>
+                  <div class="inline-add-row">
+                    <select id="dfSubcategory" onchange="autoFillNextCodeIfEmpty()"></select>
+                    <button type="button" class="btn btn-sm" onclick="quickAddSubcatFromForm()" title="Create new sub-style">＋</button>
+                  </div>
+                </label>
+                <label class="field">
+                  <span>Design Name / Title *</span>
+                  <input id="dfName" required placeholder="e.g. Royal Hollow Nawabi Gold Chain">
+                </label>
+                <label class="field">
+                  <span>Design Code * <small class="muted">(auto or custom)</small></span>
+                  <div class="inline-add-row">
+                    <input id="dfCode" required placeholder="e.g. SS-CH-NAW-0001">
+                    <button type="button" class="btn btn-sm" onclick="fetchNextDesignCode()" title="Generate next code">↻</button>
+                  </div>
+                </label>
+                <label class="field">
+                  <span>BOM Code (Bill of Materials)</span>
+                  <input id="dfBom" placeholder="e.g. BOM-CH22-0481">
+                </label>
+                <label class="field">
+                  <span>SKU / Style Code / Mold No.</span>
+                  <div class="form-grid-2-tight">
+                    <input id="dfSku" placeholder="SKU Code">
+                    <input id="dfMold" placeholder="Mold / Die No.">
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <!-- Carat & Metal Specs -->
+            <div class="studio-section">
+              <div class="studio-sec-title">3. Purity / Carat Options & Metal Craftsmanship</div>
+              <div class="field">
+                <span>Available Carats / Purity (Select all carats this design can be manufactured in)</span>
+                <div class="carat-chips" id="dfCaratChips">
+                  <label class="carat-chip"><input type="checkbox" value="22K" checked><span>22K (916)</span></label>
+                  <label class="carat-chip"><input type="checkbox" value="18K"><span>18K (750)</span></label>
+                  <label class="carat-chip"><input type="checkbox" value="20K"><span>20K (833)</span></label>
+                  <label class="carat-chip"><input type="checkbox" value="14K"><span>14K (585)</span></label>
+                  <label class="carat-chip"><input type="checkbox" value="24K"><span>24K (999)</span></label>
+                  <label class="carat-chip"><input type="checkbox" value="925 Silver"><span>925 Silver</span></label>
+                  <label class="carat-chip"><input type="checkbox" value="Platinum"><span>Platinum</span></label>
+                </div>
+              </div>
+              <div class="form-grid-4">
+                <label class="field">
+                  <span>Primary Carat</span>
+                  <select id="dfPrimaryCarat">
+                    <option value="22K">22K (916)</option>
+                    <option value="18K">18K (750)</option>
+                    <option value="20K">20K (833)</option>
+                    <option value="14K">14K (585)</option>
+                    <option value="24K">24K (999)</option>
+                    <option value="925 Silver">925 Silver</option>
+                    <option value="Platinum">Platinum</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Metal Type</span>
+                  <select id="dfMetalType">
+                    <option value="Gold">Gold</option>
+                    <option value="Silver">Silver</option>
+                    <option value="Platinum">Platinum</option>
+                    <option value="Gold + Diamond">Gold + Diamond</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Metal Color / Tone</span>
+                  <select id="dfMetalColor">
+                    <option value="Yellow Gold">Yellow Gold</option>
+                    <option value="Rose Gold">Rose Gold</option>
+                    <option value="White Gold">White Gold</option>
+                    <option value="Two-Tone">Two-Tone (Yellow + Rhodium)</option>
+                    <option value="Three-Tone">Three-Tone</option>
+                    <option value="Antique Gold">Antique / Geru Gold</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Surface Finish</span>
+                  <input id="dfFinish" value="High Polish" list="finishSuggestions" placeholder="High Polish / Matte / CNC">
+                  <datalist id="finishSuggestions">
+                    <option value="High Polish"><option value="Antique Matte"><option value="CNC Diamond Cut"><option value="Rhodium Dual Polish"><option value="Meenakari Enamel"><option value="Sandblast / Satin">
+                  </datalist>
+                </label>
+              </div>
+            </div>
+
+            <!-- Weight & Dimensions -->
+            <div class="studio-section">
+              <div class="studio-sec-title">4. Weight, Length, Gauge & Sizing Parameters</div>
+              <div class="form-grid-4">
+                <label class="field">
+                  <span>Gross Weight (grams)</span>
+                  <input id="dfGrossW" type="number" step="0.001" placeholder="e.g. 18.450">
+                </label>
+                <label class="field">
+                  <span>Net Weight (grams)</span>
+                  <input id="dfNetW" type="number" step="0.001" placeholder="e.g. 17.900">
+                </label>
+                <label class="field">
+                  <span>Min Weight (g)</span>
+                  <input id="dfMinW" type="number" step="0.001" placeholder="e.g. 12.00">
+                </label>
+                <label class="field">
+                  <span>Max Weight (g)</span>
+                  <input id="dfMaxW" type="number" step="0.001" placeholder="e.g. 28.00">
+                </label>
+                <label class="field">
+                  <span>Length (e.g. 18", 20", 22", 24")</span>
+                  <input id="dfLength" placeholder='e.g. 20", 22", 24"'>
+                </label>
+                <label class="field">
+                  <span>Width / Gauge (mm)</span>
+                  <input id="dfWidth" placeholder="e.g. 4.2 mm">
+                </label>
+                <label class="field">
+                  <span>Thickness (mm)</span>
+                  <input id="dfThickness" placeholder="e.g. 2.1 mm">
+                </label>
+                <label class="field">
+                  <span>Size (Bangle / Ring / Kada)</span>
+                  <input id="dfSize" placeholder="e.g. 2-4, 2-6, 2-8 or Ring 16">
+                </label>
+              </div>
+            </div>
+
+            <!-- Manufacturing, Stones, Lock & Stock -->
+            <div class="studio-section">
+              <div class="studio-sec-title">5. Manufacturing, Lock, Stones & Business Parameters</div>
+              <div class="form-grid-4">
+                <label class="field">
+                  <span>Making Style / Technique</span>
+                  <input id="dfMakingStyle" list="makingSuggestions" placeholder="Hand-Made / Hollow / CNC">
+                  <datalist id="makingSuggestions">
+                    <option value="Hand-Made"><option value="Machine-Made"><option value="Hollow"><option value="Solid"><option value="Casting"><option value="CNC / Laser Cut"><option value="Indo-Italian"><option value="Turkish"><option value="Kolhapuri"><option value="Rajkot"><option value="Calcutta"><option value="Coimbatore"><option value="Temple Nakshi">
+                  </datalist>
+                </label>
+                <label class="field">
+                  <span>Lock / Clasp Type</span>
+                  <input id="dfLockType" list="lockSuggestions" placeholder="S-Hook / Screw / Box Lock">
+                  <datalist id="lockSuggestions">
+                    <option value="S-Hook"><option value="M-Hook"><option value="Lobster Clasp"><option value="Box Lock with Safety"><option value="Screw Lock"><option value="Hinge Lock"><option value="Openable Push Lock"><option value="None">
+                  </datalist>
+                </label>
+                <label class="field">
+                  <span>Stone / Diamond / Beads</span>
+                  <input id="dfStoneDetails" placeholder="e.g. None / VVS Diamond / Black Beads">
+                </label>
+                <label class="field">
+                  <span>Stone Weight (ct)</span>
+                  <input id="dfStoneW" type="number" step="0.001" placeholder="e.g. 0.45">
+                </label>
+                <label class="field">
+                  <span>Hallmark / Certification</span>
+                  <input id="dfHallmark" value="BIS 916 HUID">
+                </label>
+                <label class="field">
+                  <span>Wastage / Touch %</span>
+                  <input id="dfWastage" type="number" step="0.01" placeholder="e.g. 8.50">
+                </label>
+                <label class="field">
+                  <span>Making Charge / Labour</span>
+                  <input id="dfMakingCharge" placeholder="e.g. ₹450/g or 9%">
+                </label>
+                <label class="field">
+                  <span>Lead Time (Days) & MOQ</span>
+                  <div class="form-grid-2-tight">
+                    <input id="dfLeadTime" type="number" placeholder="Days">
+                    <input id="dfMoq" type="number" value="1" placeholder="MOQ">
+                  </div>
+                </label>
+                <label class="field">
+                  <span>Gender / Segment</span>
+                  <select id="dfGender">
+                    <option value="Unisex">Unisex</option>
+                    <option value="Ladies">Ladies</option>
+                    <option value="Gents">Gents</option>
+                    <option value="Bridal">Bridal</option>
+                    <option value="Kids">Kids</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Collection Name</span>
+                  <input id="dfCollection" placeholder="e.g. Royal Festive 2026">
+                </label>
+                <label class="field">
+                  <span>Stock Status</span>
+                  <select id="dfStockStatus">
+                    <option value="In Stock">In Stock</option>
+                    <option value="Made to Order">Made to Order</option>
+                    <option value="Sample Ready">Sample Ready</option>
+                    <option value="Out of Stock">Out of Stock</option>
+                    <option value="Discontinued">Discontinued</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Search Tags (comma separated)</span>
+                  <input id="dfTags" placeholder="nawabi, hollow, wedding, heavy">
+                </label>
+              </div>
+            </div>
+
+            <!-- Custom Extra Parameters & Notes -->
+            <div class="studio-section">
+              <div class="studio-sec-title">
+                <span>6. Custom Extra Jewellery Parameters & Notes</span>
+                <button type="button" class="btn btn-sm" onclick="addExtraSpecRow()">＋ Add Custom Parameter</button>
+              </div>
+              <div id="dfExtraSpecsList" class="extra-specs-list"></div>
+              <label class="field" style="margin-top:12px">
+                <span>Notes / Production Remarks</span>
+                <textarea id="dfNotes" rows="3" placeholder="Any custom order remarks, alternate weight options, karigar instructions…"></textarea>
+              </label>
+              <label class="check-inline">
+                <input type="checkbox" id="dfFeatured">
+                <span>Mark as Featured Showroom Design</span>
+              </label>
+            </div>
+
+            <div class="form-err" id="dfError"></div>
+            <div class="studio-footer">
+              <button type="button" class="btn" onclick="switchView('catalog')">Cancel</button>
+              <button type="submit" class="btn primary" id="dfSubmitBtn">✦ Save Design & Index for Visual Search</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- ============================================================
+             VIEW 5: BULK PHOTO UPLOAD (ADD 50-200 DESIGNS IN MINUTES!)
+             ============================================================ -->
+        <section class="view" id="view-bulk">
+          <div class="page-header">
+            <div>
+              <div class="eyebrow">Rapid Catalog Builder</div>
+              <h1>Bulk Photo Upload</h1>
+              <p class="muted">Select dozens or hundreds of jewellery photos at once. Every photo becomes an AI-indexed design with sequential codes — ready for instant visual matching!</p>
+            </div>
+          </div>
+
+          <form id="bulkForm" class="studio-form-card">
+            <div class="form-grid-3">
+              <label class="field">
+                <span>Category *</span>
+                <select id="bulkCategory" required onchange="onBulkCategoryChange()"></select>
+              </label>
+              <label class="field">
+                <span>Sub-Style</span>
+                <select id="bulkSubcategory"></select>
+              </label>
+              <label class="field">
+                <span>Primary Carat</span>
+                <select id="bulkCarat">
+                  <option value="22K">22K (916)</option>
+                  <option value="18K">18K (750)</option>
+                  <option value="20K">20K (833)</option>
+                  <option value="14K">14K (585)</option>
+                  <option value="24K">24K (999)</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Available Carats (comma separated)</span>
+                <input id="bulkAvailCarats" value="18K, 22K">
+              </label>
+              <label class="field">
+                <span>Metal Color / Tone</span>
+                <select id="bulkMetalColor">
+                  <option value="Yellow Gold">Yellow Gold</option>
+                  <option value="Rose Gold">Rose Gold</option>
+                  <option value="White Gold">White Gold</option>
+                  <option value="Two-Tone">Two-Tone</option>
+                  <option value="Antique Gold">Antique Gold</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>BOM Prefix (optional)</span>
+                <input id="bulkBomPrefix" placeholder="e.g. BOM-CH22">
+              </label>
+            </div>
+
+            <div class="photo-upload-zone" style="margin-top:16px" onclick="document.getElementById('bulkPhotoInput').click()">
+              <input type="file" id="bulkPhotoInput" accept="image/*,.heic,.heif" multiple style="display:none" onchange="onBulkFilesSelected(this.files)">
+              <div class="puz-ico">⇪</div>
+              <div><b>Select Multiple Jewellery Photos (up to 100 per batch)</b></div>
+              <div class="muted" id="bulkFileSummary">File names automatically become initial design names; edit details anytime.</div>
+            </div>
+
+            <div class="bulk-progress" id="bulkProgress" style="display:none">
+              <div class="progress-bar"><div class="progress-fill" id="bulkProgressFill"></div></div>
+              <div class="muted" id="bulkProgressText">Uploading & generating AI visual fingerprints…</div>
+            </div>
+
+            <div class="form-err" id="bulkErr"></div>
+            <div class="studio-footer">
+              <button type="submit" class="btn primary" id="bulkSubmitBtn">⇪ Start Bulk Upload & AI Indexing</button>
+            </div>
+          </form>
+          <div id="bulkResultGrid" class="design-grid" style="margin-top:18px"></div>
+        </section>
+
+        <!-- ============================================================
+             VIEW 6: SETTINGS & INTERNET REVERSE-IMAGE SEARCH API
+             ============================================================ -->
+        <section class="view" id="view-settings">
+          <div class="page-header">
+            <div>
+              <div class="eyebrow">System Configuration</div>
+              <h1>Settings, Visual AI & Internet Search</h1>
+              <p class="muted">Configure showroom branding, visual similarity thresholds, Google Lens / Bing Visual API keys, and AI index health.</p>
+            </div>
+          </div>
+
+          <div class="settings-grid-2">
+            <!-- Showroom Branding -->
+            <div class="panel">
+              <div class="panel-head"><b>Showroom Branding & Access</b></div>
+              <div class="panel-body">
+                <label class="field"><span>Company / Brand Name</span><input id="setCompanyName"></label>
+                <label class="field"><span>Tagline</span><input id="setTagline"></label>
+                <div class="form-grid-2-tight">
+                  <label class="field"><span>Default Code Prefix</span><input id="setCodePrefix" maxlength="6"></label>
+                  <label class="field"><span>Min Visual Match % (20–85)</span><input id="setMinSim" type="number" min="20" max="85"></label>
+                </div>
+                <label class="check-inline"><input type="checkbox" id="setPublicShowroom"><span>Allow Open Showroom Mode (browse & visual search without login)</span></label>
+                <label class="check-inline"><input type="checkbox" id="setHideBomSales"><span>Hide BOM Code, Wastage & Making Charge from Sales accounts</span></label>
+                <button type="button" class="btn primary" style="margin-top:14px" onclick="saveSettings()">Save Settings</button>
+              </div>
+            </div>
+
+            <!-- AI Visual Engine Status & Re-Index -->
+            <div class="panel">
+              <div class="panel-head"><b>AI Visual Engine Status</b></div>
+              <div class="panel-body">
+                <div class="engine-badges" id="settingsEngineBadges"></div>
+                <p class="muted" style="margin:12px 0">
+                  Every catalog photo is automatically fingerprinted with SHA-256, 3 Perceptual Hashes, Dual ONNX Neural Embeddings (CLIP ViT-B/32 + ResNet50), Colour/Texture Descriptors, and OpenCV AKAZE Local Keypoints.
+                </p>
+                <div class="reindex-box" id="reindexStatusBox">Status: Ready</div>
+                <button type="button" class="btn gold" style="margin-top:10px" onclick="triggerReindex()">↻ Re-Index All Catalog Photos</button>
+              </div>
+            </div>
+
+            <!-- Internet Reverse Visual Search Providers -->
+            <div class="panel full-span">
+              <div class="panel-head">
+                <b>🌐 Internet Reverse-Image Search Configuration</b>
+                <span class="badge">Encrypted at Rest</span>
+              </div>
+              <div class="panel-body">
+                <p class="muted" style="margin-top:0">
+                  Built-in <b>Free AI Visual Discovery</b> works out of the box with zero API keys. For <b>100% live Google Lens Exact Match</b> results directly inside the app, paste a free API key from <b>Serper.dev</b> (2,500 free credits), <b>SerpAPI</b>, <b>SearchApi.io</b>, or <b>Microsoft Bing Visual Search</b> below.
+                </p>
+                <div class="form-grid-3">
+                  <label class="field">
+                    <span>Preferred Provider</span>
+                    <select id="setInetProvider">
+                      <option value="auto">Auto (Best Configured → Free AI Discovery)</option>
+                      <option value="serpapi">SerpAPI Google Lens (Exact + Visual)</option>
+                      <option value="searchapi">SearchApi.io Google Lens</option>
+                      <option value="serper">Serper.dev Google Lens</option>
+                      <option value="bing">Bing Visual Search (Direct Upload)</option>
+                      <option value="free_visual">Built-In Free AI Visual Discovery</option>
+                    </select>
+                  </label>
+                  <label class="field">
+                    <span>Country Region (gl)</span>
+                    <input id="setInetGl" value="in" placeholder="in">
+                  </label>
+                  <label class="field">
+                    <span>Public Server HTTPS URL (optional)</span>
+                    <input id="setPublicBase" placeholder="https://catalog.yourdomain.com">
+                  </label>
+                </div>
+
+                <div class="form-grid-2">
+                  <label class="field">
+                    <span>SerpAPI Key <small class="muted" id="lblSerpapi"></small></span>
+                    <input id="setSerpapiKey" type="password" placeholder="Leave blank to keep existing key">
+                  </label>
+                  <label class="field">
+                    <span>Serper.dev API Key <small class="muted" id="lblSerper"></small></span>
+                    <input id="setSerperKey" type="password" placeholder="Leave blank to keep existing key">
+                  </label>
+                  <label class="field">
+                    <span>SearchApi.io Key <small class="muted" id="lblSearchapi"></small></span>
+                    <input id="setSearchapiKey" type="password" placeholder="Leave blank to keep existing key">
+                  </label>
+                  <label class="field">
+                    <span>Microsoft Bing Visual Search Key <small class="muted" id="lblBing"></small></span>
+                    <input id="setBingKey" type="password" placeholder="Direct image upload, no public URL needed">
+                  </label>
+                  <label class="field">
+                    <span>ImgBB API Key (optional 5-min temp host) <small class="muted" id="lblImgbb"></small></span>
+                    <input id="setImgbbKey" type="password" placeholder="Optional for private LAN servers using Lens">
+                  </label>
+                </div>
+
+                <label class="check-inline" style="margin-top:8px">
+                  <input type="checkbox" id="setAllowEphemeral" checked>
+                  <span>Allow automatic 1-hour ephemeral image upload when running Google Lens from a private LAN server (only sends the temporary search photo when you click "Search Over Internet")</span>
+                </label>
+
+                <button type="button" class="btn primary" style="margin-top:14px" onclick="saveSettings()">Save Internet Search Settings</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================
+             VIEW 7: USERS & BACKUPS
+             ============================================================ -->
+        <section class="view" id="view-users">
+          <div class="page-header">
+            <div>
+              <div class="eyebrow">Access & Safety</div>
+              <h1>Users & Atomic Backups</h1>
+              <p class="muted">Manage Administrator, Catalog Manager, and Sales accounts, and create or restore full catalog + photo backups.</p>
+            </div>
+            <div class="page-actions">
+              <button type="button" class="btn primary btn-sm" onclick="openUserModal()">＋ Add User</button>
+            </div>
+          </div>
+
+          <div class="panel" style="margin-bottom:18px">
+            <div class="panel-head"><b>Team Accounts</b></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Full Name</th><th>Username</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody id="usersTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="settings-grid-2">
+            <div class="panel">
+              <div class="panel-head">
+                <b>Backup Archives</b>
+                <button type="button" class="btn gold btn-sm" onclick="createBackupNow()">＋ Create Backup Now</button>
+              </div>
+              <div class="panel-body" id="backupsList">Loading backups…</div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head"><b>Restore from Backup (.tar.gz)</b></div>
+              <div class="panel-body">
+                <p class="muted" style="margin-top:0">Uploading a backup replaces the database and catalog photos after creating a safety backup automatically.</p>
+                <label class="field"><span>Select .tar.gz Archive</span><input type="file" id="restoreFile" accept=".tar.gz,.gz"></label>
+                <label class="field"><span>Type RESTORE to confirm</span><input id="restoreConfirm" placeholder="RESTORE"></label>
+                <button type="button" class="btn danger" onclick="runBackupRestore()">Restore Archive</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- MOBILE BOTTOM NAVIGATION BAR (Android & iOS PWA) -->
+  <nav class="mobile-bottom-nav" id="mobileBottomNav" style="display:none" aria-label="Mobile Navigation">
+    <button type="button" class="mb-btn active" data-view="home" onclick="switchView('home')">
+      <span class="mb-ico">📷</span><span>Scan</span>
+    </button>
+    <button type="button" class="mb-btn" data-view="catalog" onclick="switchView('catalog')">
+      <span class="mb-ico">❖</span><span>Catalog</span>
+    </button>
+    <button type="button" class="mb-btn mb-center editor-only" data-view="add" onclick="openNewDesignView()">
+      <span class="mb-fab">＋</span><span>Add</span>
+    </button>
+    <button type="button" class="mb-btn" data-view="categories" onclick="switchView('categories')">
+      <span class="mb-ico">◈</span><span>Styles</span>
+    </button>
+    <button type="button" class="mb-btn" onclick="openMobileDrawer()">
+      <span class="mb-ico">☰</span><span>Menu</span>
+    </button>
+  </nav>
+
+  <!-- ============================================================
+       MODALS
+       ============================================================ -->
+
+  <!-- DESIGN DETAIL MODAL (Original Photo + Full Spec Sheet) -->
+  <div class="modal-backdrop" id="designDetailModal" onclick="if(event.target===this) closeModal('designDetailModal')">
+    <div class="modal modal-xl">
+      <div class="modal-head">
+        <div>
+          <div class="eyebrow" id="ddBreadcrumb">Category · Sub-Style</div>
+          <h2 id="ddTitle">Design Details</h2>
+        </div>
+        <div class="modal-head-actions">
+          <button type="button" class="btn btn-sm" onclick="printDesignSpec()">🖨 Print</button>
+          <button type="button" class="btn btn-sm" onclick="shareDesignWhatsApp()">↗ Share</button>
+          <button type="button" class="icon-btn-sm" onclick="closeModal('designDetailModal')">✕</button>
+        </div>
+      </div>
+      <div class="dd-layout" id="ddBody"></div>
+    </div>
+  </div>
+
+  <!-- FULLSCREEN HD PHOTO LIGHTBOX -->
+  <div class="lightbox" id="photoLightbox" onclick="closeLightbox()">
+    <button type="button" class="lightbox-close" onclick="closeLightbox()">✕</button>
+    <img id="lightboxImg" alt="Full resolution jewellery photo" onclick="event.stopPropagation()">
+    <div class="lightbox-bar" onclick="event.stopPropagation()">
+      <span id="lightboxCaption"></span>
+      <a id="lightboxDownload" class="btn gold btn-sm" download>⬇ Download Original</a>
+    </div>
+  </div>
+
+  <!-- CATEGORY / SUBCATEGORY MODAL -->
+  <div class="modal-backdrop" id="catModal" onclick="if(event.target===this) closeModal('catModal')">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="catModalTitle">New Category</h2>
+        <button type="button" class="icon-btn-sm" onclick="closeModal('catModal')">✕</button>
+      </div>
+      <form id="catModalForm">
+        <input type="hidden" id="cmType">
+        <input type="hidden" id="cmId">
+        <input type="hidden" id="cmParentId">
+        <label class="field"><span>Name *</span><input id="cmName" required placeholder="e.g. Chains or Nawabi Chain"></label>
+        <div class="form-grid-2-tight">
+          <label class="field"><span>Code Prefix</span><input id="cmPrefix" maxlength="6" placeholder="e.g. CH or NAW"></label>
+          <label class="field" id="cmIconField"><span>Icon Symbol</span><input id="cmIcon" maxlength="4" value="✦"></label>
+        </div>
+        <label class="field"><span>Description</span><input id="cmDesc" placeholder="Short description of this style"></label>
+        <label class="field"><span>Sort Order</span><input id="cmSort" type="number" value="100"></label>
+        <div class="form-err" id="cmErr"></div>
+        <div class="modal-foot">
+          <button type="button" class="btn" onclick="closeModal('catModal')">Cancel</button>
+          <button type="submit" class="btn primary">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- IMPORT FROM INTERNET TO CATALOG MODAL -->
+  <div class="modal-backdrop" id="importWebModal" onclick="if(event.target===this) closeModal('importWebModal')">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>Import Web Design to Catalog</h2>
+        <button type="button" class="icon-btn-sm" onclick="closeModal('importWebModal')">✕</button>
+      </div>
+      <form id="importWebForm">
+        <input type="hidden" id="iwImgUrl">
+        <input type="hidden" id="iwSourceUrl">
+        <div class="iw-preview-wrap"><img id="iwPreview" alt="Web match"></div>
+        <label class="field"><span>Design Name *</span><input id="iwName" required></label>
+        <div class="form-grid-2-tight">
+          <label class="field"><span>Category *</span><select id="iwCategory" required onchange="onIwCatChange()"></select></label>
+          <label class="field"><span>Sub-Style</span><select id="iwSubcategory"></select></label>
+        </div>
+        <label class="field">
+          <span>Primary Carat</span>
+          <select id="iwCarat"><option value="22K">22K</option><option value="18K">18K</option><option value="14K">14K</option><option value="20K">20K</option></select>
+        </label>
+        <div class="form-err" id="iwErr"></div>
+        <div class="modal-foot">
+          <button type="button" class="btn" onclick="closeModal('importWebModal')">Cancel</button>
+          <button type="submit" class="btn gold" id="iwSubmitBtn">＋ Save to My Catalog</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- USER MODAL -->
+  <div class="modal-backdrop" id="userModal" onclick="if(event.target===this) closeModal('userModal')">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="umTitle">Add User</h2>
+        <button type="button" class="icon-btn-sm" onclick="closeModal('userModal')">✕</button>
+      </div>
+      <form id="userModalForm">
+        <input type="hidden" id="umId">
+        <label class="field"><span>Full Name *</span><input id="umFullName" required></label>
+        <label class="field"><span>Username *</span><input id="umUsername" required></label>
+        <label class="field">
+          <span>Role</span>
+          <select id="umRole">
+            <option value="Sales">Sales (Search & View Catalog)</option>
+            <option value="Catalog Manager">Catalog Manager (Add/Edit Designs & Categories)</option>
+            <option value="Administrator">Administrator (Full Access)</option>
+          </select>
+        </label>
+        <label class="field"><span>Password <small class="muted" id="umPwHint">(min 8 chars)</small></span><input id="umPassword" type="password"></label>
+        <label class="check-inline"><input type="checkbox" id="umEnabled" checked><span>Account Enabled</span></label>
+        <div class="form-err" id="umErr"></div>
+        <div class="modal-foot">
+          <button type="button" class="btn" onclick="closeModal('userModal')">Cancel</button>
+          <button type="submit" class="btn primary">Save Account</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- PASSWORD RECOVERY MODAL -->
+  <div class="modal-backdrop" id="recoverModal" onclick="if(event.target===this) closeModal('recoverModal')">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>Reset Password</h2>
+        <button type="button" class="icon-btn-sm" onclick="closeModal('recoverModal')">✕</button>
+      </div>
+      <form id="recoverForm">
+        <label class="field"><span>Username</span><input id="recUser" required></label>
+        <label class="field"><span>1. Favourite gemstone or metal</span><input id="recA1" required></label>
+        <label class="field"><span>2. Favourite city</span><input id="recA2" required></label>
+        <label class="field"><span>3. Favourite food</span><input id="recA3" required></label>
+        <label class="field"><span>New Password (min 8 chars)</span><input id="recNewPw" type="password" required minlength="8"></label>
+        <div class="form-err" id="recMsg"></div>
+        <div class="modal-foot">
+          <button type="button" class="btn" onclick="closeModal('recoverModal')">Close</button>
+          <button type="submit" class="btn primary">Reset Password</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ANDROID & IOS PWA INSTALL + LAN SSL GUIDE MODAL -->
+  <div class="modal-backdrop" id="pwaGuideModal" onclick="if(event.target===this) closeModal('pwaGuideModal')">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>📱 Install Mobile App (Android & iOS)</h2>
+        <button type="button" class="icon-btn-sm" onclick="closeModal('pwaGuideModal')">✕</button>
+      </div>
+      <div class="pwa-guide-body">
+        <div class="guide-box">
+          <b>🤖 Android (Chrome / Edge)</b>
+          <p>Tap <b>Install App Now</b> below, or tap the browser <b>⋮ menu → Add to Home screen / Install app</b>.</p>
+          <button type="button" class="btn gold btn-sm" id="modalPwaInstallBtn" onclick="handlePwaInstall()">Install Android App</button>
+        </div>
+        <div class="guide-box">
+          <b>🍎 iPhone & iPad (Safari)</b>
+          <p>1. Open this catalog URL in <b>Safari</b>.<br>
+             2. Tap the <b>Share icon (⎋)</b> at the bottom.<br>
+             3. Scroll down and tap <b>Add to Home Screen</b> → <b>Add</b>.</p>
+        </div>
+        <div class="guide-box">
+          <b>🔒 Local LAN HTTPS Certificate (Optional)</b>
+          <p>If running on local office Wi-Fi with self-signed HTTPS, download the server Root CA certificate once and trust it in iOS/Android settings so the PWA & Camera work smoothly without warnings.</p>
+          <a href="/api/ca-cert" class="btn btn-sm" download>⬇ Download Server Root CA (.crt)</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <script src="/static/js/app.js?v=1"></script>
+</body>
+</html>

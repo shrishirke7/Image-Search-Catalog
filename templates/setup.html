@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#091326">
+  <link rel="icon" type="image/png" sizes="192x192" href="/static/icons/icon-192.png">
+  <link rel="shortcut icon" href="/favicon.ico">
+  <title>First-Time Setup · Swarnshilp Jewellery Visual Catalog</title>
+  <style>
+    :root {
+      --bg: #070e1c;
+      --card: #ffffff;
+      --ink: #171c26;
+      --muted: #6c7484;
+      --gold: #c4922f;
+      --gold-dark: #9c6e1b;
+      --line: #e9e1d2;
+      --navy: #0b1528;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 18% 12%, rgba(212, 162, 67, 0.22), transparent 42%),
+        radial-gradient(circle at 82% 88%, rgba(21, 50, 96, 0.55), transparent 48%),
+        var(--bg);
+      display: grid;
+      place-items: center;
+      padding: 24px 16px;
+    }
+    .card {
+      width: min(100%, 580px);
+      background: var(--card);
+      border-radius: 22px;
+      border: 1px solid rgba(212, 162, 67, 0.35);
+      box-shadow: 0 32px 90px rgba(0, 0, 0, 0.48);
+      padding: 36px 40px;
+    }
+    .logo-wrap { display: flex; justify-content: center; margin-bottom: 12px; }
+    .logo-wrap img {
+      width: 68px; height: 68px; border-radius: 16px;
+      border: 1.5px solid #d4a243; box-shadow: 0 10px 26px rgba(9, 19, 38, 0.32);
+    }
+    .brand {
+      font: 700 34px Georgia, "Times New Roman", serif;
+      color: var(--gold-dark);
+      text-align: center;
+      letter-spacing: -0.4px;
+    }
+    .eyebrow {
+      text-align: center;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.22em;
+      color: var(--gold);
+      margin-top: 6px;
+      text-transform: uppercase;
+    }
+    h1 {
+      text-align: center;
+      font-size: 22px;
+      margin: 12px 0 6px;
+      color: var(--navy);
+    }
+    .intro {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+      margin: 0 auto 24px;
+      max-width: 440px;
+    }
+    .section-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--gold-dark);
+      margin: 20px 0 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--line);
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .field { display: grid; gap: 6px; margin-bottom: 12px; font-size: 12px; font-weight: 600; color: #434b5c; }
+    .field input {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #dcd3c4;
+      border-radius: 10px;
+      font-size: 14px;
+      color: var(--ink);
+      outline: none;
+      background: #fdfbf8;
+    }
+    .field input:focus {
+      border-color: var(--gold);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(196, 146, 47, 0.16);
+    }
+    .check {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 12px 14px; border-radius: 12px;
+      background: #faf5ea; border: 1px solid #ead9b7;
+      font-size: 12px; color: #54421d; line-height: 1.45; margin: 14px 0;
+    }
+    .check input { margin-top: 2px; accent-color: var(--gold-dark); width: 16px; height: 16px; }
+    .msg { min-height: 20px; font-size: 13px; margin: 10px 0; color: #c0392b; font-weight: 600; }
+    .msg.ok { color: #167954; }
+    .submit {
+      width: 100%;
+      border: 0;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #c99630, #9a6c17);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      padding: 14px;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(156, 110, 27, 0.34);
+    }
+    .submit:disabled { opacity: 0.65; cursor: wait; }
+    .foot { text-align: center; font-size: 11px; color: var(--muted); margin-top: 18px; }
+    @media (max-width: 560px) {
+      .card { padding: 26px 20px; }
+      .grid-2 { grid-template-columns: 1fr; gap: 0; }
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="logo-wrap">
+      <img src="/static/icons/icon-192.png" alt="Swarnshilp">
+    </div>
+    <div class="brand" id="brandPreview">Swarnshilp</div>
+    <div class="eyebrow">Jewellery Visual Catalog · First-Time Setup</div>
+    <h1>Launch Your Digital Showroom</h1>
+    <p class="intro">Configure your jewellery house branding and create the first Administrator account to start uploading designs and running AI visual searches.</p>
+
+    <form id="setupForm">
+      <div class="section-title">1. Showroom & Branding</div>
+      <div class="grid-2">
+        <label class="field">Company / Brand Name
+          <input name="company" value="Swarnshilp" maxlength="120" required>
+        </label>
+        <label class="field">Local Site Domain (optional)
+          <input name="site_name" placeholder="e.g. jewellery.local" maxlength="120">
+        </label>
+      </div>
+      <label class="field">Catalog Tagline
+        <input name="tagline" value="Jewellery Visual Catalog & AI Design Finder" maxlength="160">
+      </label>
+
+      <label class="check">
+        <input type="checkbox" name="seed_defaults" checked>
+        <span><b>Pre-load Jewellery Categories & Sub-Styles</b> — automatically creates Chains (Nawabi, Indo-Italian, Lotus, Rope, Box, Figaro...), Kada, Bangle, Rings, Mangalsutra, Necklaces, Earrings & Bracelets. You can edit or add unlimited categories anytime.</span>
+      </label>
+
+      <div class="section-title">2. Administrator Account</div>
+      <div class="grid-2">
+        <label class="field">Administrator Full Name
+          <input name="full_name" required maxlength="120" placeholder="Your name">
+        </label>
+        <label class="field">Username
+          <input name="username" required minlength="3" maxlength="80" pattern="[A-Za-z0-9._@-]{3,80}" placeholder="admin">
+        </label>
+      </div>
+      <div class="grid-2">
+        <label class="field">Password (min 8 chars)
+          <input name="password" type="password" required minlength="8" autocomplete="new-password">
+        </label>
+        <label class="field">Confirm Password
+          <input name="confirm" type="password" required minlength="8" autocomplete="new-password">
+        </label>
+      </div>
+
+      <div class="section-title">3. Account Recovery Questions (Keep Private)</div>
+      <label class="field">Favourite gemstone or metal
+        <input name="rec1" required minlength="2" maxlength="160" autocomplete="off">
+      </label>
+      <div class="grid-2">
+        <label class="field">Favourite city
+          <input name="rec2" required minlength="2" maxlength="160" autocomplete="off">
+        </label>
+        <label class="field">Favourite food
+          <input name="rec3" required minlength="2" maxlength="160" autocomplete="off">
+        </label>
+      </div>
+
+      <div class="msg" id="msg" role="alert"></div>
+      <button class="submit" id="submitBtn" type="submit">Complete Setup & Open Catalog →</button>
+    </form>
+    <div class="foot">Android & iOS PWA Ready · Self-Hosted Docker Visual AI Engine</div>
+  </main>
+
+  <script>
+    const form = document.getElementById('setupForm');
+    const msg = document.getElementById('msg');
+    const btn = document.getElementById('submitBtn');
+    const brandPreview = document.getElementById('brandPreview');
+
+    form.elements.company.addEventListener('input', () => {
+      brandPreview.textContent = form.elements.company.value.trim() || 'Swarnshilp';
+    });
+
+    fetch('/api/setup/status').then(r => r.json()).then(d => {
+      if (d.configured) location.replace('/');
+    }).catch(() => {});
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      msg.className = 'msg';
+      msg.textContent = '';
+      const fd = new FormData(form);
+      if (fd.get('password') !== fd.get('confirm')) {
+        msg.textContent = 'Passwords do not match.';
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = 'Initializing Catalog & Visual AI…';
+      try {
+        const res = await fetch('/api/setup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'SwarnshilpCatalog' },
+          body: JSON.stringify({
+            company: fd.get('company'),
+            tagline: fd.get('tagline'),
+            site_name: fd.get('site_name'),
+            full_name: fd.get('full_name'),
+            username: fd.get('username'),
+            password: fd.get('password'),
+            seed_defaults: form.elements.seed_defaults.checked,
+            recovery_answers: [fd.get('rec1'), fd.get('rec2'), fd.get('rec3')]
+          })
+        });
+        const body = await res.json();
+        if (!res.ok) throw new Error(body.error || 'Setup failed.');
+        msg.className = 'msg ok';
+        msg.textContent = 'Setup complete! Opening your showroom…';
+        location.assign('/');
+      } catch (err) {
+        msg.textContent = err.message;
+        btn.disabled = false;
+        btn.textContent = 'Complete Setup & Open Catalog →';
+      }
+    });
+  </script>
+</body>
+</html>

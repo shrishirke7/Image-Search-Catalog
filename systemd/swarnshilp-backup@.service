@@ -1,0 +1,9 @@
+[Unit]
+Description=Swarnshilp Jewellery Catalog %i backup
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/swarnshilp-catalog
+ExecStart=/opt/swarnshilp-catalog/backup.sh %i

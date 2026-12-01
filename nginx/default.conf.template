@@ -1,0 +1,67 @@
+log_format swarnshilp_safe '$remote_addr - $remote_user [$time_local] "$request_method $uri $server_protocol" $status $body_bytes_sent "$http_referer" "$http_user_agent"';
+access_log /dev/stdout swarnshilp_safe;
+
+map $http_x_forwarded_proto $forwarded_proto {
+    default $http_x_forwarded_proto;
+    ""      $scheme;
+}
+
+server {
+    listen ${HTTP_PORT} default_server;
+    server_name ${APP_FQDN} ${SITE_NAME} _ localhost;
+
+    client_max_body_size 2g;
+    client_body_timeout 1800s;
+
+    gzip on;
+    gzip_types text/plain text/css application/json application/javascript image/svg+xml application/manifest+json;
+    gzip_min_length 1024;
+
+    add_header X-Content-Type-Options nosniff always;
+    add_header Referrer-Policy no-referrer-when-downgrade always;
+    add_header X-Frame-Options SAMEORIGIN always;
+
+    location / {
+        proxy_pass http://app:8000;
+        proxy_http_version 1.1;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Forwarded-Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $forwarded_proto;
+        proxy_read_timeout 600s;
+        proxy_send_timeout 600s;
+    }
+}
+
+server {
+    listen ${HTTPS_PORT} ssl default_server;
+    server_name ${APP_FQDN} ${SITE_NAME} _ localhost;
+
+    ssl_certificate /etc/nginx/certs/nginx.crt;
+    ssl_certificate_key /etc/nginx/certs/nginx.key;
+    ssl_protocols TLSv1.2 TLSv1.3;
+
+    client_max_body_size 2g;
+    client_body_timeout 1800s;
+
+    gzip on;
+    gzip_types text/plain text/css application/json application/javascript image/svg+xml application/manifest+json;
+    gzip_min_length 1024;
+
+    add_header X-Content-Type-Options nosniff always;
+    add_header Referrer-Policy no-referrer-when-downgrade always;
+    add_header X-Frame-Options SAMEORIGIN always;
+
+    location / {
+        proxy_pass http://app:8000;
+        proxy_http_version 1.1;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Forwarded-Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_read_timeout 600s;
+        proxy_send_timeout 600s;
+    }
+}

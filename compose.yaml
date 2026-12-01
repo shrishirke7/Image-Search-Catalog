@@ -1,0 +1,80 @@
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: swarnshilp
+      POSTGRES_USER: swarnshilp
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+      TZ: ${TZ:-Asia/Kolkata}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U swarnshilp -d swarnshilp"]
+      interval: 10s
+      timeout: 5s
+      retries: 8
+    networks: [internal]
+
+  app:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "127.0.0.1:${APP_PORT:-18100}:8000"
+    environment:
+      DATABASE_URL: postgresql://swarnshilp:${DB_PASSWORD}@db:5432/swarnshilp
+      UPLOAD_DIR: /app/uploads
+      BACKUP_DIR: /backups
+      FASTEMBED_CACHE_PATH: /app/model_cache
+      COOKIE_SECURE: "${COOKIE_SECURE:-false}"
+    volumes:
+      - ./uploads:/app/uploads
+      - ./backups:/backups
+      - ./secrets/ca.crt:/app/secrets/ca.crt:ro
+      - ./secrets/nginx.crt:/app/secrets/nginx.crt:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "python -c 'import urllib.request; urllib.request.urlopen(\"http://127.0.0.1:8000/api/health\", timeout=5)'"]
+      interval: 20s
+      timeout: 6s
+      retries: 5
+    networks: [internal]
+
+  web:
+    image: nginx:stable-alpine
+    restart: unless-stopped
+    environment:
+      APP_FQDN: ${APP_FQDN:?set APP_FQDN in .env}
+      SITE_NAME: ${SITE_NAME:-jewellery.local}
+      HTTP_PORT: ${HTTP_PORT:-8948}
+      HTTPS_PORT: ${HTTPS_PORT:-8949}
+      NGINX_ENVSUBST_FILTER: '^(APP_FQDN|SITE_NAME|HTTP_PORT|HTTPS_PORT)$'
+    ports:
+      - "${HTTP_PORT:-8948}:${HTTP_PORT:-8948}"
+      - "${HTTPS_PORT:-8949}:${HTTPS_PORT:-8949}"
+    volumes:
+      - ./nginx/default.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ./secrets/nginx.crt:/etc/nginx/certs/nginx.crt:ro
+      - ./secrets/nginx.key:/etc/nginx/certs/nginx.key:ro
+    depends_on: [app]
+    networks: [internal]
+
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
+    networks: [internal]
+    profiles:
+      - tunnel
+
+networks:
+  internal:
+    driver: bridge
+
+volumes:
+  postgres_data:

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="65%">
+      <stop offset="0%" stop-color="#152647"/>
+      <stop offset="100%" stop-color="#070e1d"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff2b8"/>
+      <stop offset="35%" stop-color="#f2c95d"/>
+      <stop offset="70%" stop-color="#c9932c"/>
+      <stop offset="100%" stop-color="#8f5f14"/>
+    </linearGradient>
+    <linearGradient id="goldSoft" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#b88424"/>
+      <stop offset="55%" stop-color="#f7dc84"/>
+      <stop offset="100%" stop-color="#fff5cc"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect x="24" y="24" width="464" height="464" rx="94" fill="none" stroke="url(#gold)" stroke-width="5" opacity="0.45"/>
+  <!-- Visual Scanner Viewfinder Corners -->
+  <g fill="none" stroke="url(#gold)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" opacity="0.92">
+    <path d="M116 176 V132 Q116 116 132 116 H176"/>
+    <path d="M336 116 H380 Q396 116 396 132 V176"/>
+    <path d="M396 336 V380 Q396 396 380 396 H336"/>
+    <path d="M176 396 H132 Q116 396 116 380 V336"/>
+  </g>
+  <!-- Subtle Halo Ring -->
+  <circle cx="256" cy="256" r="120" fill="none" stroke="url(#goldSoft)" stroke-width="3.5" opacity="0.35"/>
+  <!-- Faceted Luxury Diamond Jewel -->
+  <g stroke="url(#goldSoft)" stroke-width="6" stroke-linejoin="round">
+    <polygon points="184,186 328,186 368,244 256,368 144,244" fill="url(#gold)" fill-opacity="0.16"/>
+    <polygon points="184,186 256,186 226,244 144,244" fill="url(#gold)" fill-opacity="0.35"/>
+    <polygon points="256,186 328,186 368,244 286,244" fill="url(#gold)" fill-opacity="0.22"/>
+    <polygon points="226,244 286,244 256,368" fill="url(#gold)" fill-opacity="0.45"/>
+    <polygon points="144,244 226,244 256,368" fill="url(#gold)" fill-opacity="0.25"/>
+    <polygon points="286,244 368,244 256,368" fill="url(#gold)" fill-opacity="0.18"/>
+    <line x1="184" y1="186" x2="226" y2="244"/>
+    <line x1="328" y1="186" x2="286" y2="244"/>
+    <line x1="144" y1="244" x2="368" y2="244"/>
+  </g>
+  <!-- Sparkle Star -->
+  <path d="M358 140 L363 156 L379 161 L363 166 L358 182 L353 166 L337 161 L353 156 Z" fill="#fff4c4"/>
+</svg>

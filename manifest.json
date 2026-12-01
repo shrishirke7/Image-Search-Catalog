@@ -1,0 +1,76 @@
+{
+  "id": "/?source=pwa",
+  "name": "Swarnshilp · Jewellery Visual Catalog",
+  "short_name": "Swarnshilp",
+  "description": "Luxury Jewellery Catalog & AI Visual Design Finder for Android, iOS, and Web",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#091326",
+  "theme_color": "#091326",
+  "prefer_related_applications": false,
+  "categories": ["business", "shopping", "productivity"],
+  "icons": [
+    {
+      "src": "/static/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/static/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/static/icons/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/static/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/static/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Visual Photo Search",
+      "short_name": "Scan Photo",
+      "description": "Upload or capture a jewellery photo to find exact & similar designs",
+      "url": "/?view=home",
+      "icons": [{ "src": "/static/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Jewellery Catalog",
+      "short_name": "Catalog",
+      "description": "Browse Chains, Kada, Bangles, Rings & Mangalsutra",
+      "url": "/?view=catalog",
+      "icons": [{ "src": "/static/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Add New Design",
+      "short_name": "Add Design",
+      "description": "Add a jewellery design with photo, carats, weight & BOM code",
+      "url": "/?view=add",
+      "icons": [{ "src": "/static/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Categories & Styles",
+      "short_name": "Categories",
+      "description": "Manage categories and sub-styles",
+      "url": "/?view=categories",
+      "icons": [{ "src": "/static/icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

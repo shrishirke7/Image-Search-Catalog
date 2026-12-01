@@ -1,0 +1,10 @@
+[Unit]
+Description=Weekly Swarnshilp Jewellery Catalog backup
+
+[Timer]
+OnCalendar=Sun *-*-* 03:15:00
+Persistent=true
+Unit=swarnshilp-backup@weekly.service
+
+[Install]
+WantedBy=timers.target
