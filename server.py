@@ -508,6 +508,19 @@ def guard_restore_and_limits():
         return jsonify(error="Backup restore is in progress. Please retry in a few seconds."), 503
 
 
+@app.errorhandler(400)
+@app.errorhandler(403)
+@app.errorhandler(404)
+@app.errorhandler(413)
+@app.errorhandler(500)
+def handle_api_http_errors(err):
+    code = getattr(err, "code", 500) or 500
+    desc = getattr(err, "description", "Server error") or "Server error"
+    if request.path.startswith("/api/"):
+        return jsonify(error=str(desc)), code
+    return err
+
+
 # ---------------------------------------------------------------------------
 # Static, PWA & HTML Entrypoints
 # ---------------------------------------------------------------------------

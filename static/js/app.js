@@ -62,8 +62,9 @@ function toast(msg, ms = 3200) {
 }
 
 async function api(url, opts = {}) {
-  const headers = Object.assign({}, CSRF_HEADER, opts.headers || {});
-  const res = await fetch(url, Object.assign({ credentials: 'same-origin', headers }, opts));
+  const mergedHeaders = Object.assign({}, CSRF_HEADER, opts.headers || {});
+  const fetchOpts = Object.assign({ credentials: 'same-origin' }, opts, { headers: mergedHeaders });
+  const res = await fetch(url, fetchOpts);
   let body = null;
   const ct = res.headers.get('content-type') || '';
   if (ct.includes('application/json')) {

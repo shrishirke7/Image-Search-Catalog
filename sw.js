@@ -1,5 +1,5 @@
 /* Swarnshilp Jewellery Visual Catalog — Progressive Web App Service Worker */
-const CACHE_NAME = 'swarnshilp-catalog-pwa-v1';
+const CACHE_NAME = 'swarnshilp-catalog-pwa-v2';
 const THUMB_CACHE = 'swarnshilp-thumbs-v1';
 const STATIC_ASSETS = [
   '/',
