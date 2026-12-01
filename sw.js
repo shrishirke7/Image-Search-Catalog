@@ -1,11 +1,9 @@
 /* Swarnshilp Jewellery Visual Catalog — Progressive Web App Service Worker */
-const CACHE_NAME = 'swarnshilp-catalog-pwa-v2';
+const CACHE_NAME = 'swarnshilp-catalog-pwa-v3';
 const THUMB_CACHE = 'swarnshilp-thumbs-v1';
 const STATIC_ASSETS = [
   '/',
   '/manifest.json',
-  '/static/css/app.css',
-  '/static/js/app.js',
   '/static/icons/icon-192.png',
   '/static/icons/icon-512.png',
   '/static/icons/icon-maskable-192.png',
@@ -83,7 +81,23 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Static app assets: Stale-While-Revalidate
+  // JS & CSS: Network-first so app updates always take effect immediately
+  if (url.pathname.startsWith('/static/js/') || url.pathname.startsWith('/static/css/')) {
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res && res.status === 200) {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(req, clone));
+          }
+          return res;
+        })
+        .catch(() => caches.match(req))
+    );
+    return;
+  }
+
+  // Icons & static assets: Stale-While-Revalidate
   if (
     url.pathname.startsWith('/static/') ||
     url.pathname === '/manifest.json' ||

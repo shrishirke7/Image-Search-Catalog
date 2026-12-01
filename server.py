@@ -473,8 +473,16 @@ def get_current_user(conn) -> Optional[Dict[str, Any]]:
 def require_csrf():
     if request.method in ("POST", "PUT", "PATCH", "DELETE"):
         hdr = request.headers.get("X-Requested-With", "")
-        if hdr != "SwarnshilpCatalog":
-            abort(403, description="Missing CSRF header")
+        if hdr == "SwarnshilpCatalog":
+            return
+        # Defense-in-depth same-origin check (OWASP Origin / Fetch Metadata) so stale cached PWA JS never locks out users
+        origin = (request.headers.get("Origin") or "").strip()
+        sec_site = (request.headers.get("Sec-Fetch-Site") or "").strip().lower()
+        if sec_site == "same-origin" and (not origin or urllib.parse.urlparse(origin).netloc == request.host):
+            return
+        if origin and urllib.parse.urlparse(origin).netloc == request.host:
+            return
+        abort(403, description="Missing CSRF header")
 
 
 def require_auth(roles: Optional[Tuple[str, ...]] = None, allow_public_showroom: bool = False):
@@ -530,7 +538,9 @@ def serve_home():
     with db() as conn:
         if not is_configured(conn):
             return redirect("/setup")
-    return send_from_directory(ROOT / "templates", "index.html")
+    resp = send_from_directory(ROOT / "templates", "index.html")
+    resp.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+    return resp
 
 
 @app.route("/setup")
@@ -538,7 +548,9 @@ def serve_setup():
     with db() as conn:
         if is_configured(conn):
             return redirect("/")
-    return send_from_directory(ROOT / "templates", "setup.html")
+    resp = send_from_directory(ROOT / "templates", "setup.html")
+    resp.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+    return resp
 
 
 @app.route("/manifest.json")
@@ -577,7 +589,10 @@ def serve_favicon():
 
 @app.route("/static/<path:filename>")
 def serve_static(filename):
-    return send_from_directory(ROOT / "static", filename)
+    resp = send_from_directory(ROOT / "static", filename)
+    if filename.endswith((".js", ".css")):
+        resp.headers["Cache-Control"] = "no-cache, must-revalidate"
+    return resp
 
 
 @app.route("/api/ca-cert")
